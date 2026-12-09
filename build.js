@@ -26,6 +26,9 @@ const FRONT_WEEKS = 6;       // entries shown in full on the front page
 const FRONT_EARLIER = 8;     // entries listed as rows under them
 const FRONT_HIGHLIGHTS = 3;  // monthly highlight cards on the front page
 const FEED_SIZE = 20;
+const PROMO_DAYS = 28;       // a promo with no `until` line ends this many days after the entry date
+const PROMO_MAX = 5;         // [promo] sections in one entry
+const PROMO_KEYS = ['title', 'image', 'button', 'until'];
 const OLD_PER_PAGE = 10;     // the old site's pagination, for redirects
 
 const FRAMES = ['window', 'phone', 'dialog', 'detail'];
@@ -117,6 +120,73 @@ function feature(e, cls, eager = false) {
   if (e.art) return `<figure class="plate art ${cls}"><img class="bg" src="${esc(resolveSrc(e.art))}" alt="${esc(e.highlight || e.title)}"${loading}></figure>`;
   if (e.image) return shot({ src: e.image, alt: e.highlight || e.title, frame: e.frame, plate: e.plate || pickPlate(e.slug), cls, eager });
   return '';
+}
+
+// ---------- promo ----------
+
+// Each `[promo]` section is one slide of the popup that the ARTSVP admin shows for the week.
+// It goes to feed.json only, and it does not show on this site. See AGENTS.md, "Promos".
+function splitPromos(body) {
+  const lines = body.replace(/\r\n/g, '\n').split('\n');
+  const isMark = l => /^\[(new|improved|fixed|promo)\]$/i.test(l.trim());
+  const rest = [];
+  const promos = [];
+  let current = null;
+  for (const line of lines) {
+    if (isMark(line)) {
+      current = /promo/i.test(line) ? [] : null;
+      if (current) { promos.push(current); continue; }
+    }
+    (current || rest).push(line);
+  }
+  return { body: rest.join('\n'), promos };
+}
+
+function addDays(date, days) {
+  const p = parseDate(date);
+  return new Date(Date.UTC(p.y, p.m - 1, p.day + days)).toISOString().slice(0, 10);
+}
+
+function parsePromo(lines, slug, date, n) {
+  const fail = msg => { throw new Error(`${slug}: [promo] section ${n} ${msg}`); };
+  const fields = {};
+  const paragraphs = [];
+  let para = [];
+  const flush = () => { if (para.length) paragraphs.push(plain(para.join(' '))); para = []; };
+
+  for (const raw of lines) {
+    const t = raw.trim();
+    if (!t) { flush(); continue; }
+    const kv = t.match(/^([a-z]+):\s*(.*)$/);
+    if (kv && PROMO_KEYS.includes(kv[1]) && !paragraphs.length && !para.length) { fields[kv[1]] = kv[2].trim(); continue; }
+    para.push(t);
+  }
+  flush();
+
+  if (!fields.title) fail('must have a `title:` line');
+  if (fields.title.length > 60) fail('has a title of more than 60 characters');
+  if (!paragraphs.length) fail('must have one paragraph or more');
+  if (paragraphs.length > 3) fail('has more than three paragraphs');
+  if (paragraphs.join(' ').length > 400) fail('has more than 400 characters of text');
+
+  const promo = { id: `${slug}-p${n}`, title: plain(fields.title), body: paragraphs };
+
+  if (fields.image) {
+    if (/^https?:\/\//.test(fields.image)) fail('has an image that is not in this repo');
+    if (!fs.existsSync(path.join(ROOT, fields.image))) fail(`has an image that does not exist: ${fields.image}`);
+    promo.image = SITE_URL + resolveSrc(fields.image);
+  }
+  if (fields.button) {
+    const [label, url] = fields.button.split('|').map(x => x.trim());
+    if (!label || !url) fail('has a `button:` line that is not `Label | link`');
+    if (!/^\/[^/\\]/.test(url) && !/^https:\/\//.test(url)) fail('has a button link that is not an ARTSVP path or an https address');
+    promo.button = { label, url };
+  }
+  const until = fields.until || addDays(date, PROMO_DAYS);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(until) || addDays(until, 0) !== until) fail('has an `until:` date that is not YYYY-MM-DD');
+  if (until < date) fail('has an `until:` date before the entry date');
+  promo.until = until;
+  return promo;
 }
 
 // ---------- Markdown body ----------
@@ -217,7 +287,10 @@ const entries = fs.readdirSync(ENTRIES_DIR)
     const { meta, body } = parseFrontmatter(fs.readFileSync(path.join(ENTRIES_DIR, file), 'utf8'));
     const slug = file.replace(/\.md$/, '');
     const date = String(meta.date || slug).slice(0, 10);
-    const r = renderBody(body);
+    const split = splitPromos(body);
+    const r = renderBody(split.body);
+    if (split.promos.length > PROMO_MAX) throw new Error(`${slug}: more than ${PROMO_MAX} [promo] sections`);
+    const promos = split.promos.map((lines, i) => parsePromo(lines, slug, date, i + 1));
     const image = meta.image || '';
     return {
       file, slug, date,
@@ -226,6 +299,7 @@ const entries = fs.readdirSync(ENTRIES_DIR)
       title: meta.title || fmtLong(date),
       summary: meta.summary || '',
       highlight: meta.highlight || '',
+      promos,
       image,
       art: meta.art || '',
       frame: FRAMES.includes(meta.frame) ? meta.frame : (image ? 'window' : ''),
@@ -712,11 +786,13 @@ for (let i = 1; i < oldPages; i++) {
 }
 
 // feed.json keeps `date` and `title` first: widget.js in the ARTSVP admin reads them.
+// The ARTSVP admin reads `promos` and shows each one in a popup until its `until` date.
 const feedEntries = entries.slice(0, FEED_SIZE).map(e => {
   const item = { date: e.date, title: e.title, url: SITE_URL + archiveUrl(e) };
   if (e.lead) item.summary = e.lead;
   if (e.highlight) item.highlight = e.highlight;
   if (e.art || e.image) item.image = SITE_URL + resolveSrc(e.art || e.image);
+  if (e.promos.length) item.promos = e.promos.map(p => ({ ...p, url: item.url }));
   return item;
 });
 write('feed.json', JSON.stringify({ entries: feedEntries }, null, 2) + '\n');

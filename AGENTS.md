@@ -12,6 +12,7 @@ Read this file before every run.
 | Highlights | One card for each month: the newest highlight of that month. The hero's month is not shown again. |
 | Every week | The newest six entries in full, then a list of earlier weeks. Every screenshot sits under the change it shows. |
 | Archive | One page for each year with every entry in full. |
+| Promos | Each `[promo]` section of an entry. The ARTSVP admin shows them in a popup. They do not show on this site. |
 | Share images | The build makes the link preview for every page from the hero, highlights and entries. You do not make them. |
 
 ## The weekly run
@@ -21,7 +22,7 @@ Read this file before every run.
 3. Write the entry (see "Entry format" and "Copy").
 4. Choose the changes that deserve a screenshot (see "Screenshots"). Most weeks have one to three. Some weeks have none, and that is fine.
 5. Take the screenshots with fake data, and save them in `assets/YYYY-MM-DD/`.
-6. Decide if the week has a highlight (see "Highlights").
+6. Decide if the week has a highlight (see "Highlights"). Do not add a promo unless the rules in "Promos" let you.
 7. Run `node build.js`. It must finish with no error. Look at `_site/index.html` through a local server, for example `python3 -m http.server -d _site 8000`, and check every image.
 8. Open a pull request from `changelog/week-of-YYYY-MM-DD` with the entry and its images. Never commit `_site/`.
 
@@ -88,6 +89,36 @@ A change can be a highlight when all of these are true:
 - It has a good screenshot.
 
 If two changes qualify, choose the one with more work behind it in Linear and GitHub. A Linear "launch" label always wins. Mark at most one highlight per entry.
+
+## Promos
+
+A promo puts one feature in front of every organiser. When an organiser opens the ARTSVP admin, a popup shows the promos that are live. Each promo is one slide with an image, a title, a short text and a button. The organiser sees each promo one time: when they close the popup, ARTSVP does not show those promos again.
+
+A promo is stronger than a highlight, because it interrupts the organiser. Add one only when the team asks for it, or when the Linear issue has the "launch" label. Most weeks have none.
+
+Write each promo as its own `[promo]` section in the entry, above `[new]`. One entry can have five at most. The order in the entry is the order of the slides.
+
+```markdown
+[promo]
+title: Inbox for every organisation
+image: assets/2026-11-30/inbox.png
+button: Activate Inbox | /inbox
+until: 2026-12-21
+
+Guest replies now collect in one place, on a support address of your own.
+
+Sorting and drafted replies are on Pro and above.
+```
+
+- `title`: required. The name of the feature, 60 characters at most, in sentence case, with no full stop.
+- `image`: optional. A screenshot from `assets/YYYY-MM-DD/`, usually the same one as the bullet. The popup shows it with no frame and no plate, so choose a `window` or `dialog` capture that reads well at 560 pixels wide.
+- `button`: optional. The label, then `|`, then the link. Use an ARTSVP admin path such as `/inbox`, or a full `https://` address. Use the name on the real button.
+- `until`: optional. The last day the promo shows, as `YYYY-MM-DD`. With no `until` line, the promo ends 28 days after the entry date.
+- The text: one to three short paragraphs after a blank line, 400 characters in total at most. Say what the feature is and what the organiser can do now. The popup shows plain text, so do not use bold, links or lists.
+
+The same rules as "Copy" apply. A promo is about one feature, not about the full week. The build stops with an error if a promo breaks a rule above.
+
+To end a promo early, change its `until` date. Do not delete or reorder `[promo]` sections after the entry is merged: the position of a section is its identity, and organisers could see an old promo again.
 
 ## Screenshots
 
