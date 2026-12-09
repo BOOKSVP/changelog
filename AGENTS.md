@@ -94,7 +94,7 @@ If two changes qualify, choose the one with more work behind it in Linear and Gi
 
 A promo puts one feature in front of every organiser. When an organiser opens the ARTSVP admin, a popup shows the promos that are live. Each promo is one slide with an image or a video, a title, a short text and a button. The organiser sees each promo one time: when they close the popup, ARTSVP does not show those promos again.
 
-A promo is stronger than a highlight, because it interrupts the organiser. Add one only when the team asks for it, or when the Linear issue has the "launch" label. Most weeks have none.
+A promo is stronger than a highlight, because it interrupts the organiser. Promos are manual only. Add one only when the team asks for a specific feature to be promoted. Never add one on your own, and never because of a Linear "launch" label or a highlight. The weekly run never adds a promo.
 
 Write each promo as its own `[promo]` section in the entry, above `[new]`. One entry can have five at most. The order in the entry is the order of the slides.
 
