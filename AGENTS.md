@@ -92,7 +92,7 @@ If two changes qualify, choose the one with more work behind it in Linear and Gi
 
 ## Promos
 
-A promo puts one feature in front of every organiser. When an organiser opens the ARTSVP admin, a popup shows the promos that are live. Each promo is one slide with an image, a title, a short text and a button. The organiser sees each promo one time: when they close the popup, ARTSVP does not show those promos again.
+A promo puts one feature in front of every organiser. When an organiser opens the ARTSVP admin, a popup shows the promos that are live. Each promo is one slide with an image or a video, a title, a short text and a button. The organiser sees each promo one time: when they close the popup, ARTSVP does not show those promos again.
 
 A promo is stronger than a highlight, because it interrupts the organiser. Add one only when the team asks for it, or when the Linear issue has the "launch" label. Most weeks have none.
 
@@ -102,6 +102,7 @@ Write each promo as its own `[promo]` section in the entry, above `[new]`. One e
 [promo]
 title: Inbox for every organisation
 image: assets/2026-11-30/inbox.png
+video: assets/2026-11-30/inbox.mp4
 button: Activate Inbox | /inbox
 until: 2026-12-21
 
@@ -112,6 +113,7 @@ Sorting and drafted replies are on Pro and above.
 
 - `title`: required. The name of the feature, 60 characters at most, in sentence case, with no full stop.
 - `image`: optional. A screenshot from `assets/YYYY-MM-DD/`, usually the same one as the bullet. The popup shows it with no frame and no plate, so choose a `window` or `dialog` capture that reads well at 560 pixels wide.
+- `video`: optional. An `.mp4` or `.webm` file from `assets/YYYY-MM-DD/`, 10 MB at most. The organiser plays it in the popup, with sound controls. A promo with a video must also have an `image`: the popup shows the image until the video plays. Record the video with the fake data, at 16:9, and keep it shorter than 60 seconds. Add a video only when the team gives you one or asks for one.
 - `button`: optional. The label, then `|`, then the link. Use an ARTSVP admin path such as `/inbox`, or a full `https://` address. Use the name on the real button.
 - `until`: optional. The last day the promo shows, as `YYYY-MM-DD`. With no `until` line, the promo ends 28 days after the entry date.
 - The text: one to three short paragraphs after a blank line, 400 characters in total at most. Say what the feature is and what the organiser can do now. The popup shows plain text, so do not use bold, links or lists.

@@ -28,7 +28,8 @@ const FRONT_HIGHLIGHTS = 3;  // monthly highlight cards on the front page
 const FEED_SIZE = 20;
 const PROMO_DAYS = 28;       // a promo with no `until` line ends this many days after the entry date
 const PROMO_MAX = 5;         // [promo] sections in one entry
-const PROMO_KEYS = ['title', 'image', 'button', 'until'];
+const PROMO_KEYS = ['title', 'image', 'video', 'button', 'until'];
+const PROMO_VIDEO_MB = 10;   // the largest promo video, in megabytes
 const OLD_PER_PAGE = 10;     // the old site's pagination, for redirects
 
 const FRAMES = ['window', 'phone', 'dialog', 'detail'];
@@ -175,6 +176,15 @@ function parsePromo(lines, slug, date, n) {
     if (/^https?:\/\//.test(fields.image)) fail('has an image that is not in this repo');
     if (!fs.existsSync(path.join(ROOT, fields.image))) fail(`has an image that does not exist: ${fields.image}`);
     promo.image = SITE_URL + resolveSrc(fields.image);
+  }
+  if (fields.video) {
+    if (/^https?:\/\//.test(fields.video)) fail('has a video that is not in this repo');
+    if (!/\.(mp4|webm)$/.test(fields.video)) fail('has a video that is not an .mp4 or .webm file');
+    const file = path.join(ROOT, fields.video);
+    if (!fs.existsSync(file)) fail(`has a video that does not exist: ${fields.video}`);
+    if (fs.statSync(file).size > PROMO_VIDEO_MB * 1024 * 1024) fail(`has a video of more than ${PROMO_VIDEO_MB} MB`);
+    if (!fields.image) fail('has a video and no `image:` line. The image shows before the video plays');
+    promo.video = SITE_URL + resolveSrc(fields.video);
   }
   if (fields.button) {
     const [label, url] = fields.button.split('|').map(x => x.trim());
