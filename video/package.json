@@ -1,0 +1,13 @@
+{
+  "name": "artsvp-changelog-video",
+  "private": true,
+  "type": "module",
+  "description": "The weekly changelog video: ElevenLabs narration over the week's screenshots, drawn in HTML and rendered with headless Chrome and ffmpeg.",
+  "scripts": {
+    "setup": "playwright-core install chromium-headless-shell",
+    "make": "node make.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "1.63.0"
+  }
+}

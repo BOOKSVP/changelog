@@ -1,0 +1,27 @@
+@font-face { font-family: Lato; font-weight: 400; src: url(/assets/fonts/lato-400.woff2) format('woff2'); }
+@font-face { font-family: Lato; font-weight: 700; src: url(/assets/fonts/lato-700.woff2) format('woff2'); }
+@font-face { font-family: Lato; font-weight: 900; src: url(/assets/fonts/lato-900.woff2) format('woff2'); }
+html, body { margin: 0; padding: 0; background: #000; overflow: hidden; }
+#stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Lato, 'Helvetica Neue', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased; color: #1a1918; }
+#stage * { box-sizing: border-box; }
+.curtain { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 90; }
+
+/* A screenshot on a plate, laid out like the changelog site (assets/site.css). Sizes are
+   in em, and 1em is 1% of the art's width, so the same rules work at any size. */
+.art { position: absolute; overflow: hidden; isolation: isolate; background: #222; }
+.art > .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+.art::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(9, 9, 11, 0) 40%, rgba(9, 9, 11, .22)); }
+.art.bare::after { display: none; }
+.art .f-window, .art .f-phone, .art .f-dialog, .art .f-detail { z-index: 2; }
+.art .f-window { position: absolute; left: 12%; right: 12%; top: 18%; border-radius: 1.4em; overflow: hidden; background: #fff;
+  box-shadow: 0 0 0 .14em rgba(255, 255, 255, .28), 0 4em 8em -2.6em rgba(0, 0, 0, .6); }
+.art .f-window img { display: block; width: 100%; }
+.art .f-phone { position: absolute; left: 50%; top: 10%; width: 34%; transform: translateX(-50%); padding: .7em; border-radius: 3.6em; background: #0b0b0c;
+  box-shadow: 0 0 0 .14em rgba(255, 255, 255, .1) inset, 0 4em 8em -2.6em rgba(0, 0, 0, .6); }
+.art .f-phone img { display: block; width: 100%; border-radius: 2.9em; }
+.art .f-dialog { position: absolute; left: 50%; top: 13%; width: 72%; transform: translateX(-50%); }
+.art .f-dialog img { display: block; width: 100%; border-radius: 1.6em 1.6em 0 0; box-shadow: 0 0 0 .14em rgba(255, 255, 255, .28), 0 4em 8em -2.6em rgba(0, 0, 0, .6); }
+.art .f-detail { position: absolute; inset: 9%; display: flex; align-items: center; justify-content: center; }
+.art .f-detail img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; border-radius: 1.3em; background: #fff;
+  box-shadow: 0 0 0 .14em rgba(9, 9, 11, .06), 0 4em 8em -3.2em rgba(0, 0, 0, .55); }

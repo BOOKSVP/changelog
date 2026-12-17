@@ -1,0 +1,46 @@
+/* Salon hang on a rendered wall (styles/salon.js). The world is the render, in its own
+   pixels, moved by one transform on .sworld. */
+#stage.salon { background: #0c0807; }
+.sworld { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.sworld > * { position: absolute; display: block; }
+.sworld > canvas.plate-off { left: 0; top: 0; }
+.sworld > canvas.light { opacity: 0; }
+
+/* A screenshot in a frame's canvas: the light measured from the render multiplies it. */
+.slot { overflow: hidden; }
+.slot .shade { position: absolute; inset: 0; mix-blend-mode: multiply; pointer-events: none; }
+.slot .art { box-shadow: inset 0 0 0.6em rgba(0, 0, 0, .35); }
+
+.room-shade { position: absolute; inset: 0; pointer-events: none; z-index: 5;
+  background: radial-gradient(95% 90% at 55% 45%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, .38)); }
+
+/* Wall text, in em units where 1em is 1% of the text box's width. */
+.walltext { opacity: .95; }
+.walltext .logo { display: block; width: 86%; height: auto; opacity: .95; }
+.walltext .eyebrow { font-size: 5.6em; letter-spacing: .3em; text-transform: uppercase; font-weight: 700; opacity: .75; }
+.walltext h1 { margin: .12em 0 0; font-size: 19em; line-height: .98; font-weight: 900; letter-spacing: -.025em; }
+.walltext h1.url { font-size: 16em; }
+.walltext .date { margin: .55em 0 0; font-size: 9em; font-weight: 400; opacity: .9; }
+.walltext.end { opacity: 0; }
+
+/* The wall label, in screen space. */
+.slabel { position: absolute; left: 96px; top: 560px; width: 448px; padding: 30px 34px 32px; background: #faf8f3; color: #1d1b19; opacity: 0; z-index: 20;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, .06), 0 18px 40px -12px rgba(0, 0, 0, .55); border-radius: 2px; }
+.slabel .artist { font-size: 15px; font-weight: 700; letter-spacing: .24em; text-transform: uppercase; color: #6b665f; }
+.slabel .title { margin-top: 12px; font-size: 33px; line-height: 1.16; font-weight: 700; letter-spacing: -.01em; }
+.slabel .meta { margin-top: 16px; font-size: 19px; color: #3a3733; }
+.slabel .medium { margin-top: 4px; font-size: 19px; font-style: italic; color: #6b665f; }
+.slabel .dot { position: absolute; right: 26px; bottom: 26px; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #f0524a, #c4121a 70%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .3); opacity: 0; }
+
+/* A screen recording in a lit frame: a window on the plate. */
+.clipwin { position: absolute; opacity: 0; overflow: hidden; border-radius: .7em; background: #fff;
+  box-shadow: 0 .4em 1.2em rgba(0, 0, 0, .28), 0 0 0 .08em rgba(0, 0, 0, .12); }
+.clipwin img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* The smaller changes, as a stack of small labels. */
+.also { position: absolute; left: 96px; bottom: 120px; width: 560px; opacity: 0; z-index: 20; }
+.also .eyebrow { display: inline-block; padding: 10px 16px; background: #1d1b19; color: #faf8f3; font-size: 15px; font-weight: 700; letter-spacing: .24em; text-transform: uppercase; }
+.also .acard { position: relative; margin-top: 10px; padding: 18px 64px 18px 22px; background: #faf8f3; color: #1d1b19; font-size: 26px; line-height: 1.2; font-weight: 700;
+  box-shadow: 0 14px 30px -12px rgba(0, 0, 0, .55); border-radius: 2px; opacity: 0; }
+.also .dot { position: absolute; right: 20px; top: 50%; margin-top: -10px; width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #f0524a, #c4121a 70%); opacity: 0; }

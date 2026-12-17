@@ -13,6 +13,7 @@ Read this file before every run.
 | Every week | The newest six entries in full, then a list of earlier weeks. Every screenshot sits under the change it shows. |
 | Archive | One page for each year with every entry in full. |
 | Promos | Each `[promo]` section of an entry. The ARTSVP admin shows them in a popup. They do not show on this site. |
+| Video | The `video` of an entry. It shows in place of the cover, at the top of the week, and `feed.json` gives it to the ARTSVP admin. |
 | Share images | The build makes the link preview for every page from the hero, highlights and entries. You do not make them. |
 
 ## The weekly run
@@ -23,8 +24,9 @@ Read this file before every run.
 4. Choose the changes that deserve a screenshot (see "Screenshots"). Most weeks have one to three. Some weeks have none, and that is fine.
 5. Take the screenshots with fake data, and save them in `assets/YYYY-MM-DD/`.
 6. Decide if the week has a highlight (see "Highlights"). Do not add a promo unless the rules in "Promos" let you.
-7. Run `node build.js`. It must finish with no error. Look at `_site/index.html` through a local server, for example `python3 -m http.server -d _site 8000`, and check every image.
-8. Open a pull request from `changelog/week-of-YYYY-MM-DD` with the entry and its images. Never commit `_site/`.
+7. If the week has a screenshot, make the week's video (see "Video").
+8. Run `node build.js`. It must finish with no error. Look at `_site/index.html` through a local server, for example `python3 -m http.server -d _site 8000`, and check every image and the video.
+9. Open a pull request from `changelog/week-of-YYYY-MM-DD` with the entry, its images, its video and its video script. Never commit `_site/`.
 
 ## Entry format
 
@@ -66,6 +68,8 @@ Fields. Only `title` and `date` are required. Keep each field on one line.
 - `frame`: how `image` is framed. One of `window`, `phone`, `dialog`, `detail`.
 - `plate`: the background photo for `image`. One name from `assets/plates/`.
 - `art`: optional. A designed image or launch photo that shows full size, with no frame or plate. Use it only when the team gives you one.
+- `video`: the week's video, `assets/YYYY-MM-DD/week.mp4`. `video/make.mjs` writes it. See "Video".
+- `poster`: required with `video`. The still that shows before the video plays, `assets/YYYY-MM-DD/week-poster.jpg`. `video/make.mjs` writes it too.
 
 Screenshots in the body: put the image on the line after the bullet it belongs to, indented by two spaces. The title in quotes is the frame, then the plate. Write alt text that says what the screen shows.
 
@@ -205,10 +209,89 @@ Use this world every time. Never use real organisations, people, emails or booki
 
 If a feature needs data that is not here, add it in the same style and add it to this list in your pull request.
 
+## Video
+
+Each week with at least one screenshot gets a short narrated video: a quick visit to a gallery wall. The week's screenshots hang in lit frames among old paintings, the camera moves to each one while the narrator talks about it, and the smaller changes get a quick mention at the end. The tool is in `video/`. It uses headless Chrome, ffmpeg and ElevenLabs for the voice. It never uses the Anthropic API.
+
+A week with no screenshot gets no video. Do not add a `video` field for it.
+
+### Set up, one time on each machine
+
+1. Install Node 22 or later and ffmpeg.
+2. Run `npm ci` and then `npm run setup` in `video/`. The setup installs the headless browser.
+3. Set the `ELEVENLABS_API_KEY` environment variable. On a Mac, the tool can also read it from `~/.config/artsvp/elevenlabs.env`. Never print, log or commit the key.
+
+The wall is already rendered in `video/wall/render/`. You do not need Blender.
+
+### Write the script
+
+Write `video/weeks/YYYY-MM-DD/script.json`, with the date of the entry. Use `video/weeks/2026-12-09/script.json` as the example.
+
+```json
+{
+  "date": "2026-12-09",
+  "style": "salon",
+  "scenes": [
+    { "id": "intro", "say": "Hello, and welcome back to the gallery. Two new pieces on the wall this week." },
+    { "id": "inbox-tile", "say": "Next, your dashboard has a new Inbox tile. Open the Inbox, and every guest reply is there in one place.",
+      "image": "assets/2026-12-09/inbox-tile.png", "frame": "detail", "plate": "chalk",
+      "label": "An Inbox tile on the dashboard.", "group": "new",
+      "clip": { "src": "video/weeks/2026-12-09/inbox.mp4", "from": 2, "to": 15, "cue": "Open" } },
+    { "id": "also", "say": "And a smaller one. A portal that's gone read-only can't send invitations any more.",
+      "items": [{ "label": "Read-only portals can't send invitations", "cue": "portal" }] },
+    { "id": "close", "say": "That's this week at ARTSVP. See you next week." }
+  ]
+}
+```
+
+- `intro` is first and `close` is last.
+- Give each screenshot its own scene, one or two sentences long. Use the screenshot, frame and plate of its bullet in the entry, and the bold lead as the `label`. Three of these scenes at most: the wall has three lit frames. Choose the three that people will like most.
+- `also` is optional, and goes just before `close`. It mentions the smaller changes in one or two sentences. Each item is a short label that shows when the narrator says its `cue` word.
+- Keep the whole video shorter than 60 seconds. About 110 words in total is right.
+
+### The narration
+
+The narrator is a friend who works in the art world and tells you about this week's update over a coffee. Be warm, relaxed and specific. Use short sentences and contractions such as "there's" and "can't". Say what the organiser or the guest can now do, not how it was built.
+
+- The rules in "Copy" apply: UK spelling, the names on the buttons and pages, no exclamation marks, no "we're excited", no emoji, and never the name of a customer, a guest or a team member.
+- Write "ARTSVP" as one word. The tool tells the voice to say it as "Art", then the letters S V P.
+- Do not read out web addresses.
+
+### Screen recordings
+
+A screenshot scene can turn into a short screen recording: the painting comes to life. Record one for each main feature that has a clear action, such as opening a list, a dialog or a menu.
+
+1. In the same capture spec as the screenshots (see "Screenshots"), record the feature in use for 10 to 15 seconds, with the fake data. Use the same window size and the light theme.
+2. If the browser driver cannot record video, take a screenshot after each step, at least five a second, and join them with ffmpeg.
+3. Save the recording as `video/weeks/YYYY-MM-DD/<name>.mp4`. Keep it smaller than 5 MB. Do not put it in `assets/`: the site does not show it.
+4. In the scene, add `clip` with `src`, the `from` and `to` seconds (20 seconds at most), and a `cue` word. The recording starts when the narrator says the cue word. `crop` is optional, in ffmpeg form (`w:h:x:y`), to cut off a browser bar or subtitles.
+
+### Music
+
+The music comes from Epidemic Sound, through its MCP server. Choose an upbeat, light track with no vocals, at about 110 to 125 BPM, that is longer than 60 seconds: for example jazz, nu-disco, bossa or playful piano. Use a different track each week.
+
+1. Save the track in `video/music/local/`. Git ignores this folder.
+2. In the script, add `"music": { "file": "video/music/local/<name>.mp3", "from": 0 }`. `from` is the second where the music starts. `gain` is optional, in dB (default −15).
+3. If Epidemic Sound is not available, leave out `music`. The tool then uses `video/music/bed.mp3`.
+
+Never commit an Epidemic Sound track. This repo is public, and the licence covers the music in the video, not the track file.
+
+### Make the video
+
+1. Run `node video/make.mjs YYYY-MM-DD` from the repo root.
+2. The tool writes `assets/YYYY-MM-DD/week.mp4` and `assets/YYYY-MM-DD/week-poster.jpg`, and a contact sheet in `video/out/YYYY-MM-DD/sheet.jpg`.
+3. Every line under "checks" must have a ✓. If not, change the script and run the tool again.
+4. Look at the contact sheet. Each screenshot must be large and sharp, and no text may go off the screen.
+5. Add `video:` and `poster:` to the entry.
+
+The tool keeps the voice clips in `video/cache/`, so a run again costs nothing, and a changed line costs only that line. A week costs about 600 ElevenLabs characters. Never commit `video/cache/` or `video/out/`.
+
 ## Do not
 
 - Do not change `widget.js`. The ARTSVP admin loads it with an integrity hash, and any change breaks the "What's new" dot.
 - Do not change `build.js`, `assets/site.css` or `assets/site.js` in a weekly pull request.
+- Do not change `video/lib/`, `video/composer/` or `video/wall/` in a weekly pull request. Change only the week's folder in `video/weeks/`.
+- Do not commit music from Epidemic Sound or any other library.
 - Do not hotlink images. Every image lives in this repo.
 - Do not commit `_site/`. CI builds it on every push to `main`.
 - Do not put secrets, tokens or customer data in this repo. It is public.
