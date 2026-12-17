@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-09",
+  "style": "salon",
+  "voice": "changelog",
+  "tempo": 1.07,
+  "scenes": [
+    {
+      "id": "intro",
+      "say": "Hello, and welcome back to the gallery. Two new pieces on the wall this week."
+    },
+    {
+      "id": "one-pass",
+      "say": "First up. If a guest books without a ONE pass, there's now one waiting for them, right on the booking confirmation. A pass in their name slides up, they tap Claim my pass, and it's theirs.",
+      "image": "assets/2026-12-09/one-sheet.png",
+      "frame": "dialog",
+      "plate": "sage",
+      "label": "Claim a ONE pass from the confirmation.",
+      "group": "new"
+    },
+    {
+      "id": "inbox-tile",
+      "say": "Next, your dashboard has a new Inbox tile. Open the Inbox, and every guest reply is there in one place, already sorted, with a reply drafted and the actions right beside it.",
+      "image": "assets/2026-12-09/inbox-tile.png",
+      "frame": "detail",
+      "plate": "chalk",
+      "label": "An Inbox tile on the dashboard.",
+      "group": "new",
+      "clip": { "src": "assets/2026-12-09/inbox.mp4", "from": 93, "to": 106, "crop": "1280:620:0:0", "cue": "Open" }
+    },
+    {
+      "id": "also",
+      "say": "And a smaller one. A portal that's gone read-only can't send invitations any more, but the links your partners already shared keep working.",
+      "items": [{ "label": "Read-only portals can't send invitations", "cue": "portal" }]
+    },
+    {
+      "id": "close",
+      "say": "That's this week at ARTSVP. See you next week."
+    }
+  ]
+}

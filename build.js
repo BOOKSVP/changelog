@@ -30,6 +30,7 @@ const PROMO_DAYS = 28;       // a promo with no `until` line ends this many days
 const PROMO_MAX = 5;         // [promo] sections in one entry
 const PROMO_KEYS = ['title', 'image', 'video', 'button', 'until'];
 const PROMO_VIDEO_MB = 10;   // the largest promo video, in megabytes
+const WEEK_VIDEO_MB = 10;    // the largest week video, in megabytes
 const OLD_PER_PAGE = 10;     // the old site's pagination, for redirects
 
 const FRAMES = ['window', 'phone', 'dialog', 'detail'];
@@ -302,6 +303,16 @@ const entries = fs.readdirSync(ENTRIES_DIR)
     if (split.promos.length > PROMO_MAX) throw new Error(`${slug}: more than ${PROMO_MAX} [promo] sections`);
     const promos = split.promos.map((lines, i) => parsePromo(lines, slug, date, i + 1));
     const image = meta.image || '';
+    // The week's narrated video (video/make.mjs writes it), with its poster frame.
+    if (meta.video) {
+      const bad = msg => { throw new Error(`${file}: ${msg}`); };
+      if (!/^assets\/[^:]+\.mp4$/.test(meta.video)) bad('`video:` must be an .mp4 file in assets/');
+      const vf = path.join(ROOT, meta.video);
+      if (!fs.existsSync(vf)) bad(`the video does not exist: ${meta.video}`);
+      if (fs.statSync(vf).size > WEEK_VIDEO_MB * 1024 * 1024) bad(`the video is more than ${WEEK_VIDEO_MB} MB`);
+      if (!meta.poster) bad('has a `video:` and no `poster:` line');
+      if (!fs.existsSync(path.join(ROOT, meta.poster))) bad(`the poster does not exist: ${meta.poster}`);
+    }
     return {
       file, slug, date,
       year: date.slice(0, 4),
@@ -312,6 +323,8 @@ const entries = fs.readdirSync(ENTRIES_DIR)
       promos,
       image,
       art: meta.art || '',
+      video: meta.video || '',
+      poster: meta.video ? meta.poster : '',
       frame: FRAMES.includes(meta.frame) ? meta.frame : (image ? 'window' : ''),
       plate: PLATES.includes(meta.plate) ? meta.plate : '',
       html: r.html,
@@ -499,7 +512,10 @@ function article(e) {
   // No cover for the hero's week, or when the same image already sits in the body.
   const coverSrc = e.art || e.image;
   const inBody = coverSrc && e.html.includes(`src="${esc(resolveSrc(coverSrc))}"`);
-  const cover = e === hero || inBody ? '' : feature(e, 'cover');
+  // A week with a video shows it in place of the cover.
+  const cover = e.video
+    ? `<figure class="week-video"><video controls playsinline preload="none" poster="${esc(resolveSrc(e.poster))}" src="${esc(resolveSrc(e.video))}" aria-label="${esc(`Video: ${e.title}`)}"></video></figure>`
+    : e === hero || inBody ? '' : feature(e, 'cover');
   return `<article class="release" id="${e.slug}">
     <div class="release-meta">
       ${meta}
@@ -802,6 +818,7 @@ const feedEntries = entries.slice(0, FEED_SIZE).map(e => {
   if (e.lead) item.summary = e.lead;
   if (e.highlight) item.highlight = e.highlight;
   if (e.art || e.image) item.image = SITE_URL + resolveSrc(e.art || e.image);
+  if (e.video) { item.video = SITE_URL + resolveSrc(e.video); item.poster = SITE_URL + resolveSrc(e.poster); }
   if (e.promos.length) item.promos = e.promos.map(p => ({ ...p, url: item.url }));
   return item;
 });
